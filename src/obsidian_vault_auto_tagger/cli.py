@@ -80,7 +80,7 @@ def scan(
             help="Write suggested_tags into each file's tags: field (merged with any existing tags), instead of only printing suggestions.",
         ),
     ] = False,
-    provider: Annotated[str, provider_option(PROVIDERS)] = os.environ.get("MODEL_PROVIDER", "ollama"),
+    provider: Annotated[str | None, provider_option(PROVIDERS)] = None,
     model: Annotated[str | None, model_option()] = None,
     dry_run: Annotated[bool, dry_run_option()] = False,
     no_llm: Annotated[bool, no_llm_option()] = False,
@@ -151,7 +151,9 @@ def scan(
 
     # 4. LLM processing
     try:
-        actual_provider = get_setting(TOOL_NAME, "provider", cli_val=provider, default="ollama")
+        actual_provider = get_setting(
+            TOOL_NAME, "provider", cli_val=provider, env_var="MODEL_PROVIDER", default=DEFAULTS["provider"]
+        )
         actual_model = get_setting(TOOL_NAME, "model", cli_val=model, default=DEFAULTS["model"])
         llm = resolve_provider(
             PROVIDERS, actual_provider, actual_model, debug=debug, no_llm=no_llm, tool_name=TOOL_NAME
